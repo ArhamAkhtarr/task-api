@@ -1,5 +1,7 @@
 from fastapi import FastAPI
 from fastapi.responses import JSONResponse
+from fastapi import FastAPI, Response
+from fastapi.responses import JSONResponse
 
 app = FastAPI()
 
@@ -65,3 +67,53 @@ def create_task(payload: dict = {}):
     # 4. Add it to our database and return the receipt
     tasks.append(new_task)
     return new_task
+
+# Update an existing task
+@app.put("/tasks/{task_id}")
+def update_task(task_id: int, payload: dict = {}):
+    # Validate that they actually sent some data
+    if not payload:
+        return JSONResponse(
+            status_code=400, 
+            content={"error": "Request body cannot be empty"}
+        )
+
+    # Find the task
+    for task in tasks:
+        if task["id"] == task_id:
+            # Update title if they sent one
+            if "title" in payload:
+                title = str(payload["title"]).strip()
+                if not title:
+                    return JSONResponse(
+                        status_code=400, 
+                        content={"error": "Title cannot be empty"}
+                    )
+                task["title"] = title
+            
+            # Update done status if they sent one
+            if "done" in payload:
+                task["done"] = bool(payload["done"])
+            
+            return task # Return the updated task
+
+    # If the loop finishes and nothing was found
+    return JSONResponse(
+        status_code=404, 
+        content={"error": f"Task {task_id} not found"}
+    )
+
+# Delete a task
+@app.delete("/tasks/{task_id}")
+def delete_task(task_id: int):
+    # Loop through the tasks with their list index
+    for index, task in enumerate(tasks):
+        if task["id"] == task_id:
+            del tasks[index] # Remove from the list
+            return Response(status_code=204) # 204 means success, but no content to return
+            
+    # If the loop finishes and nothing was found
+    return JSONResponse(
+        status_code=404, 
+        content={"error": f"Task {task_id} not found"}
+    )
