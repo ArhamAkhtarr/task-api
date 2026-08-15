@@ -40,3 +40,28 @@ def get_task(task_id: int):
         status_code=404, 
         content={"error": f"Task {task_id} not found"}
     )
+
+# Create a new task
+@app.post("/tasks", status_code=201)
+def create_task(payload: dict = {}):
+    # 1. Validate the input (title must exist and not be empty)
+    title = payload.get("title", "").strip()
+    if not title:
+        return JSONResponse(
+            status_code=400, 
+            content={"error": "Title is missing or empty"}
+        )
+    
+    # 2. Find the highest existing ID and add 1 for the new task
+    new_id = max([task["id"] for task in tasks]) + 1 if tasks else 1
+    
+    # 3. Create the new task object
+    new_task = {
+        "id": new_id,
+        "title": title,
+        "done": False
+    }
+    
+    # 4. Add it to our database and return the receipt
+    tasks.append(new_task)
+    return new_task
