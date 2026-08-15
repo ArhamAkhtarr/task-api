@@ -1,5 +1,3 @@
-from fastapi import FastAPI
-from fastapi.responses import JSONResponse
 from fastapi import FastAPI, Response
 from fastapi.responses import JSONResponse
 
@@ -14,6 +12,7 @@ tasks = [
 
 @app.get("/")
 def read_root():
+    """Returns basic information about the API."""
     return {
         "name": "Task API", 
         "version": "1.0", 
@@ -22,16 +21,19 @@ def read_root():
 
 @app.get("/health")
 def health_check():
+    """Checks if the server is alive and running."""
     return {"status": "ok"}
 
 # Returns the whole list of tasks
 @app.get("/tasks")
 def get_tasks():
+    """Retrieve the full list of all current tasks."""
     return tasks
 
 # Returns a single task based on the ID in the URL path
 @app.get("/tasks/{task_id}")
 def get_task(task_id: int):
+    """Retrieve a single task by its ID."""
     # Loop through our list to find the matching ID
     for task in tasks:
         if task["id"] == task_id:
@@ -46,6 +48,7 @@ def get_task(task_id: int):
 # Create a new task
 @app.post("/tasks", status_code=201)
 def create_task(payload: dict = {}):
+    """Create a new task by providing a JSON body with a 'title'."""
     # 1. Validate the input (title must exist and not be empty)
     title = payload.get("title", "").strip()
     if not title:
@@ -71,6 +74,7 @@ def create_task(payload: dict = {}):
 # Update an existing task
 @app.put("/tasks/{task_id}")
 def update_task(task_id: int, payload: dict = {}):
+    """Update an existing task's title or done status."""
     # Validate that they actually sent some data
     if not payload:
         return JSONResponse(
@@ -106,6 +110,7 @@ def update_task(task_id: int, payload: dict = {}):
 # Delete a task
 @app.delete("/tasks/{task_id}")
 def delete_task(task_id: int):
+    """Delete a task from the list by its ID."""
     # Loop through the tasks with their list index
     for index, task in enumerate(tasks):
         if task["id"] == task_id:
